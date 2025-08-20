@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Greeting Box</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #0d1b2a, #000);
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Wooden Box */
+    .box {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      background: #8b5a2b;
+      border: 8px solid #5c3d1e;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-weight: bold;
+      font-size: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s;
+      z-index: 10;
+    }
+
+    .box:hover {
+      transform: scale(1.05);
+    }
+
+    /* Fake wooden planks effect */
+    .box::before, .box::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 20px;
+      background: rgba(255,255,255,0.1);
+      top: 25%;
+      left: 0;
+    }
+    .box::after {
+      top: 60%;
+    }
+
+    /* Broken pieces */
+    .piece {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      background: #8b5a2b;
+      border: 4px solid #5c3d1e;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+      z-index: 5;
+      transition: transform 1s ease-out, opacity 1s;
+    }
+
+    .hidden { display: none; }
+
+    /* Greeting Message */
+    .message {
+      position: absolute;
+      font-size: 32px;
+      font-weight: bold;
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 1s ease, transform 1s ease;
+      text-shadow: 0 0 10px #fff, 0 0 20px #ff0, 0 0 30px #f0f;
+      z-index: 20;
+      text-align: center;
+    }
+    .message.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Stars */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s infinite;
+    }
+
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(0.5);}
+      50% { opacity: 1; transform: scale(1.5);}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box" id="box">Tap to Open</div>
+  <div class="message" id="message"></div>
+
+  <script>
+    const box = document.getElementById("box");
+    const message = document.getElementById("message");
+
+    function getGreeting() {
+      let hours = new Date().getHours();
+      if (hours >= 6 && hours < 12) return "Good Morning 🌅 Namitha";
+      if (hours >= 12 && hours < 17) return "Good Afternoon ☀️ Namitha";
+      if (hours >= 17 && hours < 20) return "Good Evening 🌇 Namitha";
+      return "Good Night 🌙 Namitha";
+    }
+
+    function createPieces() {
+      for (let i = 0; i < 4; i++) {
+        let piece = document.createElement("div");
+        piece.classList.add("piece");
+        piece.style.top = i < 2 ? "0" : "50%";
+        piece.style.left = i % 2 === 0 ? "0" : "50%";
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.style.transform = 
+            `translate(${(Math.random()-0.5)*400}px, ${(Math.random()-0.5)*400}px) rotate(${Math.random()*360}deg)`;
+          piece.style.opacity = 0;
+        }, 100);
+      }
+    }
+
+    function createStars() {
+      for (let i = 0; i < 60; i++) {
+        let star = document.createElement("div");
+        star.classList.add("star");
+        star.style.top = Math.random()*100 + "%";
+        star.style.left = Math.random()*100 + "%";
+        document.body.appendChild(star);
+      }
+    }
+
+    box.addEventListener("click", () => {
+      box.classList.add("hidden");
+      createPieces();
+      setTimeout(() => {
+        message.textContent = getGreeting();
+        message.classList.add("show");
+        createStars();
+      }, 800);
+    });
+  </script>
+
+</body>
+</html>
